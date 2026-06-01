@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Asistencia" />
+  <title>Registro de Asistencia</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #ffffff;
+      --bg2: #f5f5f3;
+      --bg3: #ebebea;
+      --text: #1a1a1a;
+      --text2: #6b6b6b;
+      --border: rgba(0,0,0,0.12);
+      --border2: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --green-bg: #EAF3DE;
+      --green-text: #27500A;
+      --green-border: #C0DD97;
+      --amber-bg: #FAEEDA;
+      --amber-text: #633806;
+      --amber-border: #FAC775;
+      --purple-bg: #EEEDFE;
+      --purple-text: #3C3489;
+      --teal-bg: #E1F5EE;
+      --teal-text: #085041;
+      --info-bg: #E6F1FB;
+      --info-border: #185FA5;
+      --red: #A32D2D;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1e;
+        --bg2: #2c2c2e;
+        --bg3: #3a3a3c;
+        --text: #f2f2f7;
+        --text2: #aeaeb2;
+        --border: rgba(255,255,255,0.12);
+        --border2: rgba(255,255,255,0.22);
+        --green-bg: #27500A;
+        --green-text: #C0DD97;
+        --green-border: #3B6D11;
+        --amber-bg: #633806;
+        --amber-text: #FAC775;
+        --amber-border: #854F0B;
+        --purple-bg: #26215C;
+        --purple-text: #AFA9EC;
+        --teal-bg: #04342C;
+        --teal-text: #5DCAA5;
+        --info-bg: #042C53;
+        --info-border: #378ADD;
+        --red: #F09595;
+      }
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg2); color: var(--text); min-height: 100vh; }
+    .app { max-width: 420px; margin: 0 auto; padding: 0 1rem 2rem; min-height: 100vh; background: var(--bg2); }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* LOGIN */
+    .logo-area { text-align: center; padding: 2.5rem 0 2rem; }
+    .logo-icon { width: 72px; height: 72px; border-radius: 20px; background: var(--bg); border: 0.5px solid var(--border); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem; }
+    .logo-icon svg { width: 36px; height: 36px; stroke: var(--text2); }
+    .logo-area h1 { font-size: 20px; font-weight: 600; color: var(--text); }
+    .logo-area p { font-size: 14px; color: var(--text2); margin-top: 4px; }
+
+    .user-select { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+    .user-btn { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; text-align: center; cursor: pointer; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+    .user-btn:active { transform: scale(0.97); }
+    .user-btn.selected { border: 2px solid var(--info-border); background: var(--info-bg); }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .avatar-k { background: var(--purple-bg); color: var(--purple-text); }
+    .avatar-s { background: var(--teal-bg); color: var(--teal-text); }
+    .user-btn span { display: block; font-size: 15px; font-weight: 500; color: var(--text); }
+
+    .pin-label { font-size: 13px; color: var(--text2); margin-bottom: 0.75rem; text-align: center; }
+    .pin-dots { display: flex; justify-content: center; gap: 14px; margin-bottom: 1.5rem; height: 18px; align-items: center; }
+    .pin-dot { width: 13px; height: 13px; border-radius: 50%; border: 0.5px solid var(--border2); background: transparent; transition: background 0.1s, border-color 0.1s; }
+    .pin-dot.filled { background: var(--text); border-color: var(--text); }
+    .pin-dot.error { background: var(--red); border-color: var(--red); }
+
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1rem; }
+    .key { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-md); height: 62px; font-size: 22px; font-weight: 500; color: var(--text); cursor: pointer; transition: background 0.1s, transform 0.08s; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+    .key:active { transform: scale(0.95); background: var(--bg3); }
+    .key.del { font-size: 15px; color: var(--text2); }
+    .key.empty { visibility: hidden; pointer-events: none; }
+
+    .msg { text-align: center; font-size: 13px; min-height: 20px; margin-bottom: 0.25rem; }
+    .msg.error { color: var(--red); }
+    .msg.loading { color: var(--text2); }
+
+    /* HOME */
+    .home-header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 0 1.5rem; }
+    .user-info { display: flex; align-items: center; gap: 10px; }
+    .avatar-sm { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
+    .name { font-size: 16px; font-weight: 600; color: var(--text); }
+    .date { font-size: 12px; color: var(--text2); margin-top: 1px; }
+    .logout-btn { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 8px 12px; font-size: 13px; color: var(--text2); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .logout-btn:active { background: var(--bg3); }
+
+    .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+    .status-row + .status-row { border-top: 0.5px solid var(--border); }
+    .status-label { font-size: 13px; color: var(--text2); display: flex; align-items: center; gap: 6px; }
+    .status-label svg { width: 15px; height: 15px; stroke: var(--text2); }
+    .status-value { font-size: 14px; font-weight: 500; color: var(--text); }
+    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 500; }
+    .badge-pending { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-in { background: var(--green-bg); color: var(--green-text); }
+    .badge-done { background: var(--purple-bg); color: var(--purple-text); }
+
+    .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+    .action-btn { border-radius: var(--radius-lg); padding: 1.25rem 1rem; font-size: 15px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--border); transition: transform 0.08s, opacity 0.15s; display: flex; flex-direction: column; align-items: center; gap: 8px; -webkit-tap-highlight-color: transparent; }
+    .action-btn svg { width: 28px; height: 28px; }
+    .action-btn:active:not(:disabled) { transform: scale(0.96); }
+    .action-btn.entrada { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+    .action-btn.entrada svg { stroke: var(--green-text); }
+    .action-btn.salida { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+    .action-btn.salida svg { stroke: var(--amber-text); }
+    .action-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+    .action-btn.done { background: var(--bg); color: var(--text2); border-color: var(--border); }
+    .action-btn.done svg { stroke: var(--text2); }
+
+    .section-title { font-size: 12px; color: var(--text2); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.6rem; }
+
+    /* CONFIRM MODAL */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { background: var(--bg); border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom)); width: 100%; max-width: 420px; }
+    .modal-sheet h3 { font-size: 17px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .modal-sheet p { font-size: 14px; color: var(--text2); margin-bottom: 1.5rem; line-height: 1.5; }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-cancel { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius-md); padding: 14px; font-size: 15px; cursor: pointer; color: var(--text); -webkit-tap-highlight-color: transparent; }
+    .btn-cancel:active { background: var(--bg3); }
+    .btn-ok { border-radius: var(--radius-md); padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; -webkit-tap-highlight-color: transparent; }
+    .btn-ok:active { opacity: 0.8; }
+    .btn-ok.entrada { background: var(--green-bg); color: var(--green-text); }
+    .btn-ok.salida { background: var(--amber-bg); color: var(--amber-text); }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: calc(1.5rem + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%) translateY(80px); background: var(--text); color: var(--bg); padding: 10px 20px; border-radius: 99px; font-size: 13px; font-weight: 500; opacity: 0; transition: opacity 0.2s, transform 0.2s; z-index: 100; white-space: nowrap; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- LOGIN -->
+  <div id="screen-login" class="screen active">
+    <div class="logo-area">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <h1>Registro de asistencia</h1>
+      <p>Selecciona tu usuario e ingresa tu PIN</p>
+    </div>
+
+    <div class="user-select">
+      <div class="user-btn" id="btn-karel" onclick="selectUser('Karel')">
+        <div class="avatar avatar-k">K</div>
+        <span>Karel</span>
+      </div>
+      <div class="user-btn" id="btn-samuel" onclick="selectUser('Samuel')">
+        <div class="avatar avatar-s">S</div>
+        <span>Samuel</span>
+      </div>
+    </div>
+
+    <p class="pin-label">PIN de acceso</p>
+    <div class="pin-dots">
+      <div class="pin-dot" id="d0"></div>
+      <div class="pin-dot" id="d1"></div>
+      <div class="pin-dot" id="d2"></div>
+      <div class="pin-dot" id="d3"></div>
+    </div>
+
+    <div class="keypad">
+      <button class="key" onclick="addDigit('1')">1</button>
+      <button class="key" onclick="addDigit('2')">2</button>
+      <button class="key" onclick="addDigit('3')">3</button>
+      <button class="key" onclick="addDigit('4')">4</button>
+      <button class="key" onclick="addDigit('5')">5</button>
+      <button class="key" onclick="addDigit('6')">6</button>
+      <button class="key" onclick="addDigit('7')">7</button>
+      <button class="key" onclick="addDigit('8')">8</button>
+      <button class="key" onclick="addDigit('9')">9</button>
+      <button class="key empty"></button>
+      <button class="key" onclick="addDigit('0')">0</button>
+      <button class="key del" onclick="delDigit()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px">
+          <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/>
+        </svg>
+      </button>
+    </div>
+
+    <p class="msg error" id="login-error"></p>
+    <p class="msg loading" id="login-loading"></p>
+  </div>
+
+  <!-- HOME -->
+  <div id="screen-home" class="screen">
+    <div class="home-header">
+      <div class="user-info">
+        <div class="avatar-sm" id="home-avatar"></div>
+        <div>
+          <div class="name" id="home-name"></div>
+          <div class="date" id="home-date"></div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="logout()">Salir</button>
+    </div>
+
+    <div class="card">
+      <div class="status-row">
+        <span class="status-label">Estado hoy</span>
+        <span class="badge badge-pending" id="estado-badge">—</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3H9a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"/><path d="M18 12H9"/><path d="m15 9 3 3-3 3"/></svg>
+          Entrada
+        </span>
+        <span class="status-value" id="hora-entrada">—</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Salida
+        </span>
+        <span class="status-value" id="hora-salida">—</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Duración
+        </span>
+        <span class="status-value" id="hora-duracion">—</span>
+      </div>
+    </div>
+
+    <div class="action-btns">
+      <button class="action-btn entrada" id="btn-entrada" onclick="mostrarConfirm('entrada')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3H9a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"/><path d="M18 12H9"/><path d="m15 9 3 3-3 3"/></svg>
+        Registrar entrada
+      </button>
+      <button class="action-btn salida" id="btn-salida" onclick="mostrarConfirm('salida')">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Registrar salida
+      </button>
+    </div>
+
+    <div class="section-title">Registro de hoy</div>
+    <div id="history-area" class="card" style="text-align:center; color:var(--text2); font-size:14px; padding:1.5rem;">
+      Cargando...
+    </div>
+  </div>
+
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal-sheet">
+    <h3 id="modal-title"></h3>
+    <p id="modal-desc"></p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn-ok" id="btn-ok" onclick="confirmarAccion()"></button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzSlRqounJh1iJFbigOQqKLWWLk52jWgNZvRwJodxO6LO0ukQXvSZFjsMuuB-WH0JOv/exec";
+let state = { user: null, token: null, pin: "", accion: null };
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function selectUser(u) {
+  state.user = u;
+  state.pin = "";
+  updateDots();
+  document.getElementById('btn-karel').classList.toggle('selected', u === 'Karel');
+  document.getElementById('btn-samuel').classList.toggle('selected', u === 'Samuel');
+  document.getElementById('login-error').textContent = "";
+  document.getElementById('login-loading').textContent = "";
+}
+
+function updateDots() {
+  for (let i = 0; i < 4; i++) {
+    const d = document.getElementById('d' + i);
+    d.classList.toggle('filled', i < state.pin.length);
+    d.classList.remove('error');
+  }
+}
+
+function addDigit(d) {
+  if (!state.user) {
+    document.getElementById('login-error').textContent = "Elige un usuario primero.";
+    return;
+  }
+  if (state.pin.length >= 4) return;
+  state.pin += d;
+  updateDots();
+  if (state.pin.length === 4) doLogin();
+}
+
+function delDigit() {
+  state.pin = state.pin.slice(0, -1);
+  updateDots();
+}
+
+async function doLogin() {
+  document.getElementById('login-loading').textContent = "Verificando...";
+  document.getElementById('login-error').textContent = "";
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "login", usuario: state.user, pin: state.pin })
+    });
+    const json = await res.json();
+    document.getElementById('login-loading').textContent = "";
+    if (json.status === "ok") {
+      state.token = json.data.token;
+      sessionStorage.setItem('token', state.token);
+      sessionStorage.setItem('user', state.user);
+      showHome();
+    } else {
+      state.pin = "";
+      updateDots();
+      [0,1,2,3].forEach(i => document.getElementById('d'+i).classList.add('error'));
+      document.getElementById('login-error').textContent = json.data || "PIN incorrecto.";
+      setTimeout(() => [0,1,2,3].forEach(i => document.getElementById('d'+i).classList.remove('error')), 700);
+    }
+  } catch(e) {
+    document.getElementById('login-loading').textContent = "";
+    document.getElementById('login-error').textContent = "Sin conexión. Verifica tu internet.";
+    state.pin = "";
+    updateDots();
+  }
+}
+
+function showHome() {
+  const isK = state.user === 'Karel';
+  const av = document.getElementById('home-avatar');
+  av.textContent = state.user[0];
+  av.className = 'avatar-sm ' + (isK ? 'avatar-k' : 'avatar-s');
+  document.getElementById('home-name').textContent = state.user;
+  const now = new Date();
+  document.getElementById('home-date').textContent = now.toLocaleDateString('es-MX', {
+    weekday: 'long', day: 'numeric', month: 'long'
+  });
+  show('screen-home');
+  cargarEstado();
+}
+
+async function cargarEstado() {
+  document.getElementById('history-area').textContent = "Cargando...";
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "estado", usuario: state.user, token: state.token })
+    });
+    const json = await res.json();
+    if (json.status === "auth_error") { logout(); return; }
+    if (json.status === "ok") renderEstado(json.data);
+  } catch(e) {
+    document.getElementById('history-area').textContent = "Error al cargar datos.";
+  }
+}
+
+function renderEstado(d) {
+  const badge = document.getElementById('estado-badge');
+  const btnE = document.getElementById('btn-entrada');
+  const btnS = document.getElementById('btn-salida');
+  document.getElementById('hora-entrada').textContent = d.entrada || '—';
+  document.getElementById('hora-salida').textContent = d.salida || '—';
+  document.getElementById('hora-duracion').textContent = d.duracion || '—';
+
+  if (!d.entrada) {
+    badge.textContent = 'Sin registro'; badge.className = 'badge badge-pending';
+    btnE.disabled = false; btnE.className = 'action-btn entrada';
+    btnS.disabled = true; btnS.className = 'action-btn salida';
+    document.getElementById('history-area').innerHTML =
+      '<p style="color:var(--text2);font-size:14px;padding:0.5rem 0;">Aún no has registrado entrada hoy.</p>';
+  } else if (!d.salida) {
+    badge.textContent = 'En turno'; badge.className = 'badge badge-in';
+    btnE.disabled = true; btnE.className = 'action-btn entrada done';
+    btnS.disabled = false; btnS.className = 'action-btn salida';
+    document.getElementById('history-area').innerHTML =
+      `<div class="status-row"><span class="status-label">Entrada registrada</span><span class="status-value">${d.entrada}</span></div>`;
+  } else {
+    badge.textContent = 'Jornada completa'; badge.className = 'badge badge-done';
+    btnE.disabled = true; btnE.className = 'action-btn entrada done';
+    btnS.disabled = true; btnS.className = 'action-btn salida done';
+    document.getElementById('history-area').innerHTML =
+      `<div class="status-row"><span class="status-label">Entrada</span><span class="status-value">${d.entrada}</span></div>
+       <div class="status-row"><span class="status-label">Salida</span><span class="status-value">${d.salida}</span></div>
+       <div class="status-row"><span class="status-label">Total trabajado</span><span class="status-value" style="color:var(--green-text);font-weight:600;">${d.duracion}</span></div>`;
+  }
+}
+
+function mostrarConfirm(tipo) {
+  state.accion = tipo;
+  const now = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('modal-title').textContent = tipo === 'entrada' ? '¿Registrar entrada?' : '¿Registrar salida?';
+  document.getElementById('modal-desc').textContent = `Se registrará la hora actual: ${now}. Esta acción no se puede deshacer.`;
+  const btnOk = document.getElementById('btn-ok');
+  btnOk.textContent = tipo === 'entrada' ? 'Confirmar entrada' : 'Confirmar salida';
+  btnOk.className = 'btn-ok ' + tipo;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+
+function cerrarModal() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+  state.accion = null;
+}
+
+async function confirmarAccion() {
+  const tipo = state.accion;
+  cerrarModal();
+  toast(tipo === 'entrada' ? 'Registrando entrada...' : 'Registrando salida...');
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "registro", usuario: state.user, token: state.token, tipo: tipo })
+    });
+    const json = await res.json();
+    if (json.status === "auth_error") { logout(); return; }
+    if (json.status === "ok") {
+      const msg = tipo === 'entrada'
+        ? `Entrada registrada: ${json.data.hora}`
+        : `Salida registrada: ${json.data.hora} · ${json.data.duracion}`;
+      toast(msg);
+      setTimeout(cargarEstado, 800);
+    } else {
+      toast(json.data || 'Error al registrar.');
+    }
+  } catch(e) {
+    toast('Sin conexión. Intenta de nuevo.');
+  }
+}
+
+function logout() {
+  state = { user: null, token: null, pin: "", accion: null };
+  sessionStorage.clear();
+  document.getElementById('btn-karel').classList.remove('selected');
+  document.getElementById('btn-samuel').classList.remove('selected');
+  document.getElementById('login-error').textContent = "";
+  document.getElementById('login-loading').textContent = "";
+  updateDots();
+  show('screen-login');
+}
+
+// Restaurar sesión si existe
+const savedToken = sessionStorage.getItem('token');
+const savedUser = sessionStorage.getItem('user');
+if (savedToken && savedUser) {
+  state.token = savedToken;
+  state.user = savedUser;
+  showHome();
+}
+
+// Cerrar modal al tocar el backdrop
+document.getElementById('modal-backdrop').addEventListener('click', function(e) {
+  if (e.target === this) cerrarModal();
+});
+
+// Registrar Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
